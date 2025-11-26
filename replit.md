@@ -41,12 +41,15 @@ This is a pure frontend application with no backend component. All authenticatio
 ## Setup Instructions
 
 ### Required Environment Variables
-Create a `.env` file based on `.env.example`:
+Set the following environment variable in the Secrets tab:
 
-```bash
-VITE_STYTCH_PUBLIC_TOKEN=your_stytch_public_token_here
-VITE_API_BASE_URL=  # Optional, for custom backend
-```
+- `VITE_STYTCH_PUBLIC_TOKEN` - Your Stytch B2B public token from the Stytch dashboard
+
+### Stytch Domain Configuration
+After deploying, you must add your Replit domain to the Stytch SDK configuration:
+1. Go to https://stytch.com/dashboard/sdk-configuration
+2. Add your Replit app domain (e.g., `your-app.replit.app`) as an allowed domain
+3. This is required for the Stytch SDK to work properly
 
 ### Development
 The application runs on port 5000 configured for Replit's proxy environment:
