@@ -1,13 +1,15 @@
 // src/components/Authenticate.tsx
 import { useEffect, useState, useRef } from "react";
 import { useStytchB2BClient, useStytchMemberSession } from "@stytch/react/b2b";
-import { useNavigate, useSearchParams } from "react-router-dom";
+import { useNavigate, useSearchParams, useLocation } from "react-router-dom";
+import { goBackWithState } from "../utils/goBack";
 
 const Authenticate = () => {
   const stytchClient = useStytchB2BClient();
   const { session } = useStytchMemberSession();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const location = useLocation();
   const [error, setError] = useState("");
   const hasAttempted = useRef(false);
 
@@ -95,7 +97,7 @@ const Authenticate = () => {
         <h2>Authentication Error</h2>
         <p style={{ color: "red" }}>{error}</p>
         <button
-          onClick={() => navigate("/login")}
+          onClick={() => goBackWithState(navigate, location, "/login")}
           style={{
             padding: "10px 20px",
             backgroundColor: "#007bff",

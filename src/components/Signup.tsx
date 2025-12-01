@@ -1,12 +1,14 @@
 // src/components/Signup.tsx
 import React, { useState } from "react";
 import { useStytchB2BClient } from "@stytch/react/b2b";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useLocation } from "react-router-dom";
+import { goBackWithState } from "../utils/goBack";
 import { FaGoogle } from "react-icons/fa";
 
 const Signup = () => {
   const stytchClient = useStytchB2BClient();
   const navigate = useNavigate();
+  const location = useLocation();
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -49,7 +51,7 @@ const Signup = () => {
           </p>
           <button
             type="button"
-            onClick={() => navigate("/login")}
+            onClick={() => goBackWithState(navigate, location, "/login")}
             className="login-link"
             style={{ marginTop: "12px" }}
           >
@@ -101,7 +103,7 @@ const Signup = () => {
 
           <button
             type="button"
-            onClick={() => navigate("/login")}
+            onClick={() => goBackWithState(navigate, location, "/login")}
             className="login-link"
           >
             Back to Login

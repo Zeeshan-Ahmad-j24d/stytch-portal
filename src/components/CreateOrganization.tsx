@@ -2,6 +2,9 @@
 import React, { useState } from "react";
 import { useStytchB2BClient } from "@stytch/react/b2b";
 import { useLocation, useNavigate } from "react-router-dom";
+import { goBackWithState } from "../utils/goBack";
+import { useAuth } from "../contexts/AuthContext";
+import type { B2BDiscoveryOrganizationsCreateResponse } from "@stytch/vanilla-js";
 
 const CreateOrganization = () => {
   const stytchClient = useStytchB2BClient();
@@ -11,6 +14,7 @@ const CreateOrganization = () => {
   const [organizationSlug, setOrganizationSlug] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const { organizations, setOrganizations, setSession, setMember } = useAuth();
 
   const { email } = location.state || {};
 
@@ -20,11 +24,48 @@ const CreateOrganization = () => {
     setError("");
 
     try {
-      await stytchClient.discovery.organizations.create({
-        organization_name: organizationName,
-        organization_slug: organizationSlug,
-        session_duration_minutes: 60,
-      });
+      const resp: B2BDiscoveryOrganizationsCreateResponse<Stytch.DefaultProjectConfiguration> =
+        await stytchClient.discovery.organizations.create({
+          organization_name: organizationName,
+          organization_slug: organizationSlug,
+          session_duration_minutes: 60,
+        });
+      // Check if primary authentication is required
+      // if (!resp.member_authenticated && resp.intermediate_session_token) {
+      //   // Store the intermediate token and redirect to complete authentication
+      //   // Option 1: Send a magic link
+      //   await stytchClient.magicLinks.email.discovery.send({
+      //     email_address: email,
+      //     discovery_redirect_url: `${window.location.origin}/authenticate`,
+      //   });
+
+      //   // Show message to user
+      //   alert(
+      //     "Please check your email to complete authentication for the new organization"
+      //   );
+      //   navigate("/login");
+
+      //   return;
+      // }
+
+      // If response includes session/member, persist into context
+      if (resp.member_session) {
+        setSession(resp.member_session);
+      }
+      if (resp.member) {
+        setMember(resp.member);
+      }
+
+      // Add created org to context list if available
+      if (resp.organization) {
+        const createdOrg = resp.organization;
+        try {
+          setOrganizations([...(organizations ?? []), createdOrg]);
+        } catch (e) {
+          console.error(e);
+          // ignore if context is not ready
+        }
+      }
 
       // Successfully created organization and logged in
       navigate("/dashboard");
@@ -77,10 +118,6 @@ const CreateOrganization = () => {
               pattern="[a-z0-9-]+"
               className="login-input"
             />
-            <small style={{ color: "#666" }}>
-              Lowercase letters, numbers, and hyphens only. This will be used in
-              URLs.
-            </small>
           </div>
 
           {error && <div className="login-error">{error}</div>}
@@ -97,9 +134,7 @@ const CreateOrganization = () => {
           <button
             type="button"
             onClick={() =>
-              navigate("/select-organization", {
-                state: { discoveredOrgs: [], email },
-              })
+              goBackWithState(navigate, location, "/select-organization")
             }
             className="login-link"
           >

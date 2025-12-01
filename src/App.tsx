@@ -1,3 +1,4 @@
+// src/App.tsx
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import "./App.css";
 // auth utils
@@ -47,9 +48,9 @@ function App() {
           <Route
             path="/create-organization"
             element={
-              <PublicRoute>
-                <CreateOrganization />
-              </PublicRoute>
+              // <PublicRoute>
+              <CreateOrganization />
+              // </PublicRoute>
             }
           />
           <Route
