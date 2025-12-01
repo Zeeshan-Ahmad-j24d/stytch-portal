@@ -2,6 +2,7 @@
 import React, { useState } from "react";
 import { useStytchB2BClient } from "@stytch/react/b2b";
 import { useLocation, useNavigate } from "react-router-dom";
+import { goBackWithState } from "../utils/goBack";
 
 const RequestPasswordReset = () => {
   const stytchClient = useStytchB2BClient();
@@ -40,7 +41,7 @@ const RequestPasswordReset = () => {
           <p>We've sent a password reset link to {email}.</p>
           <p>Click the link in the email to set your new password.</p>
           <button
-            onClick={() => navigate("/login")}
+            onClick={() => goBackWithState(navigate, location, "/login")}
             className="login-link"
             style={{ marginTop: "20px" }}
           >
@@ -83,7 +84,7 @@ const RequestPasswordReset = () => {
 
           <button
             type="button"
-            onClick={() => navigate("/login")}
+            onClick={() => goBackWithState(navigate, location, "/login")}
             className="login-link"
           >
             Back to Login

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { goBackWithState } from "../utils/goBack";
 import { useStytchB2BClient } from "@stytch/react/b2b";
 import { useLocation, useNavigate } from "react-router-dom";
 
@@ -50,7 +51,7 @@ const SelectOrganization = () => {
             </button>
 
             <button
-              onClick={() => navigate("/login")}
+              onClick={() => goBackWithState(navigate, location, "/login")}
               className="login-link"
               style={{ alignSelf: "center" }}
             >
